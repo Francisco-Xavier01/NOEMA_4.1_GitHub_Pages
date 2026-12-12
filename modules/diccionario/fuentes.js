@@ -1,0 +1,1 @@
+window.INFOSOFIA_PDF_SOURCES={ferrater:"../../pdf/ferrater.pdf",akal:"../../pdf/akal.pdf"};
