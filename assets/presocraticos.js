@@ -7,7 +7,7 @@ window.NOEMA_HISTORY={
     "translator": "Juan Manuel García de la Mora",
     "isbn": "84-344-8721-7",
     "pages": 506,
-    "publicPdf": null,
+    "publicPdf": "../../pdf/copleston/01-grecia-y-roma.pdf",
     "rights": "La edición consultada contiene reserva de derechos (PDF p. 3). Publicación del archivo pendiente de autorización."
   },
   "people": [
