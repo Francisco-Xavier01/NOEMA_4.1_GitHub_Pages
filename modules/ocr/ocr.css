@@ -44,3 +44,14 @@
 @media(max-width:1080px){.format{grid-template-columns:repeat(2,minmax(0,1fr))}.format select{font-size:16px}}
 @media(max-width:540px){#view{margin-left:0}}
 #navPages{justify-content:center;margin-top:10px}#sheet .options{text-align:left}#sheet small{display:block;line-height:1.5}
+
+.lab .paperOptions{display:grid;gap:8px;margin:15px 0}
+.paperOptions label{display:flex;align-items:center;gap:9px}
+.lab .paperOptions input{width:17px;height:17px;margin:0;accent-color:var(--accent)}
+#sheet .tools{margin:9px auto;justify-content:center}
+#preview.marking{cursor:crosshair;touch-action:none;outline:2px solid var(--accent);max-height:65vh}
+#mark[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+#notes{min-height:120px;height:165px;font:16px/1.5 var(--serif);margin:8px 0}
+#foot{margin:16px 0;padding:12px 0;border-block:1px solid var(--line)}
+#foot summary{color:var(--accent);font-weight:600}
+#foot>small{display:block;margin-top:8px}
