@@ -43,3 +43,4 @@
 #text:focus,#reader:focus{outline:2px solid var(--accent)}
 @media(max-width:1080px){.format{grid-template-columns:repeat(2,minmax(0,1fr))}.format select{font-size:16px}}
 @media(max-width:540px){#view{margin-left:0}}
+#navPages{justify-content:center;margin-top:10px}#sheet .options{text-align:left}#sheet small{display:block;line-height:1.5}

@@ -11,14 +11,14 @@ function count(){
  $('note').textContent='Descarga tus cambios antes de cerrar la página.';
 }
 function lock(on){
- busy=on;out.readOnly=on;
+ busy=on;navigation();out.readOnly=on;
  for(const id of ['pick','lang','mode','from','to'])$(id).disabled=on;
  $('start').disabled=on||!source;$('clear').disabled=on||!(source||out.value);
  $('stop').hidden=$('bar').hidden=!on;
  count();
 }
 function reset(){
- restart();
+ overrides.clear();detected.clear();uncertain.clear();shown=1;thumbCanvas=null;restart();
  pdf?.destroy();photo?.close();pdf=photo=null;source='';
  $('from').value=1;$('file').value='';$('filename').textContent='o arrastra aquí un PDF, JPG, PNG o WebP';
  $('sheet').hidden=$('range').hidden=true;
@@ -37,19 +37,161 @@ for(const kind of ['dragover','dragleave','drop'])$('pick').addEventListener(kin
 async function draw(page,n,thumb){
  const c=document.createElement('canvas'),ctx=c.getContext('2d',{alpha:false});
  const box=page?page.getViewport({scale:1}):photo;
- const scale=Math.min(thumb?1.2:page?3:2,(thumb?720:2600)/Math.max(box.width,box.height));
+ const scale=Math.min(thumb?1.2:page?3.5:3,(thumb?720:2800)/Math.max(box.width,box.height));
  c.width=Math.max(1,Math.ceil(box.width*scale));c.height=Math.max(1,Math.ceil(box.height*scale));
  ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);
  if(page)await page.render({canvasContext:ctx,viewport:page.getViewport({scale})}).promise;
  else ctx.drawImage(photo,0,0,c.width,c.height);
- const v=$('preview'),ratio=Math.min(1,720/Math.max(c.width,c.height));
- v.width=c.width*ratio;v.height=c.height*ratio;v.getContext('2d').drawImage(c,0,0,v.width,v.height);
- $('caption').textContent=pdf?'Página '+n+' de '+pdf.numPages:'Imagen original';
- $('sheet').hidden=false;
+ thumbCanvas=document.createElement('canvas');
+ const ratio=Math.min(1,720/Math.max(c.width,c.height));
+ thumbCanvas.width=c.width*ratio;thumbCanvas.height=c.height*ratio;
+ thumbCanvas.getContext('2d').drawImage(c,0,0,thumbCanvas.width,thumbCanvas.height);
+ shown=n;showThumb();
  return c;
 }
+const overrides=new Map(),detected=new Map(),uncertain=new Set();
+let shown=1,thumbCanvas,loading=false;
+const settings=n=>overrides.get(n)||{turn:'auto',layout:'auto'};
+function turnCanvas(c,angle){
+ if(!angle)return c;
+ const dst=document.createElement('canvas'),ctx=dst.getContext('2d');
+ const sideways=angle%180!==0;
+ dst.width=sideways?c.height:c.width;dst.height=sideways?c.width:c.height;
+ ctx.translate(dst.width/2,dst.height/2);
+ ctx.rotate(angle*Math.PI/180);
+ ctx.drawImage(c,-c.width/2,-c.height/2);
+ return dst;
+}
+// Density along rows and columns. Ignore outer borders, often dark in book scans.
+function projections(c){
+ const small=document.createElement('canvas'),k=Math.min(1,1100/Math.max(c.width,c.height));
+ const w=small.width=Math.max(1,Math.round(c.width*k)),h=small.height=Math.max(1,Math.round(c.height*k));
+ const ctx=small.getContext('2d');ctx.drawImage(c,0,0,w,h);
+ const px=ctx.getImageData(0,0,w,h).data;
+ const rows=new Float32Array(h),cols=new Float32Array(w);
+ for(let y=Math.ceil(.08*h);y<.92*h;y++)for(let x=Math.ceil(.08*w);x<.92*w;x++){
+  const ink=Math.max(0,235-px[4*(y*w+x)+1]);
+  cols[x]+=ink;rows[y]+=ink;
+ }
+ return {rows,cols};
+}
+function variation(v){
+ const radius=2;
+ let s=0,q=0,n=0;
+ for(let i=Math.max(radius,Math.ceil(v.length*.1));i<Math.min(v.length-radius,.9*v.length);i++){
+  let x=0;
+  for(let j=-radius;j<=radius;j++)x+=v[i+j];
+  s+=x;q+=x*x;n++;
+ }
+ return Math.max(0,n*q/(1+s*s)-1);
+}
+function angleFor(c,n){
+ const turn=settings(n).turn;
+ if(turn!=='auto')return Number(turn);
+ const {rows,cols}=projections(c);
+ return variation(cols)>variation(rows)*1.23?270:0;
+}
+function seam(c,n){
+ const layout=settings(n).layout;
+ if(layout==='one')return 0;
+ if(layout==='two')return Math.floor(c.width/2);
+ if(c.width<c.height*1.06||c.width>c.height*2.2)return 0;
+ const {cols}=projections(c),w=cols.length;
+ const mean=(a,b)=>{
+  const start=Math.floor(a*w),end=Math.floor(b*w);
+  let sum=0;for(let i=start;i<end;i++)sum+=cols[i];
+  return sum/Math.max(1,end-start);
+ };
+ const side=Math.min(mean(.14,.4),mean(.6,.86));
+ if(!side)return 0;
+ let best=Infinity,pos=.5;
+ for(let i=46;i<=54;i++){
+  const x=i/100;
+  const gap=mean(x-.014,x+.014)/side;
+  const score=gap+Math.abs(x-.5)*4;
+  if(score<best){pos=x;best=score}
+ }
+ return best<.52?Math.floor(c.width*pos):0;
+}
+function display(c,n,angle,cut){
+ const v=$('preview'),ratio=Math.min(1,720/Math.max(c.width,c.height));
+ v.width=c.width*ratio;v.height=c.height*ratio;
+ const ctx=v.getContext('2d');ctx.drawImage(c,0,0,v.width,v.height);
+ if(cut){ctx.fillStyle='#158575';ctx.fillRect(cut*ratio-1,0,2,v.height)}
+ shown=n;
+ $('caption').textContent=(pdf?'Página '+n+' de '+pdf.numPages:'Imagen')+
+  (angle?' · '+(angle===270?'90° izquierda':angle===90?'90° derecha':'180°'):'')+
+  (cut?' · Izquierda → derecha':' · Una página');
+ $('turn').value=settings(n).turn;$('layout').value=settings(n).layout;
+ $('sheet').hidden=false;
+ $('navPages').hidden=!pdf||pdf.numPages===1;
+ navigation();
+}
+function navigation(){
+ $('prev').disabled=busy||loading||shown===1;
+ $('next').disabled=busy||loading||!pdf||shown>=pdf.numPages;
+ for(const id of ['turn','layout'])$(id).disabled=busy||loading;
+}
+function showThumb(){
+ const a=detected.get(shown)??angleFor(thumbCanvas,shown),c=turnCanvas(thumbCanvas,a);
+ display(c,shown,a,seam(c,shown));
+}
+for(const id of ['turn','layout'])$(id).onchange=()=>{
+ detected.delete(shown);overrides.set(shown,{turn:$('turn').value,layout:$('layout').value});
+ showThumb();status('Ajuste de esta página guardado para la próxima extracción.');
+};
+async function browse(n){
+ if(loading||busy||!pdf||n<1||n>pdf.numPages)return;
+ loading=true;navigation();$('start').disabled=$('pick').disabled=$('clear').disabled=true;
+ try{await draw(await pdf.getPage(n),n,true)}
+ catch{status('No fue posible mostrar la página.')}
+ finally{loading=false;lock(false)}
+}
+$('prev').onclick=()=>browse(shown-1);
+$('next').onclick=()=>browse(shown+1);
+function crop(c,x,width){
+ const part=document.createElement('canvas');
+ part.width=width;part.height=c.height;
+ part.getContext('2d').drawImage(c,x,0,width,c.height,0,0,width,c.height);
+ return part;
+}
+async function readScan(raw,n){
+ let angle=angleFor(raw,n);
+ async function attempt(a){
+  const c=turnCanvas(raw,a),cut=seam(c,n);
+  display(c,n,a,cut);
+  let confidence=0,parts=[];
+  for(const [x,w] of cut?[[0,cut],[cut,c.width-cut]]:[[0,c.width]]){
+   const part=cut?crop(c,x,w):c;
+   const data=await recognize(part,n);
+   if(cut)part.width=1;
+   confidence+=data.confidence||0;parts.push(data.text.trim());
+  }
+  if(c!==raw)c.width=1;
+  return {angle:a,cut,confidence:confidence/parts.length,text:parts.filter(Boolean).join('\n\n')};
+ }
+ if(angle&&settings(n).turn==='auto'){
+  // Compare a short strip in both directions before processing a whole spread.
+  const image=turnCanvas(raw,angle),cut=seam(image,n);
+  const test=document.createElement('canvas');
+  test.width=Math.min(1200,cut||image.width);
+  test.height=Math.min(340,Math.round(image.height*.3));
+  test.getContext('2d').drawImage(image,-Math.round(((cut||image.width)-test.width)/2),-Math.round(image.height*.29));
+  image.width=1;
+  const left=await recognize(test,n);
+  if(!stopped&&left.confidence<82){
+   const right=await recognize(turnCanvas(test,180),n);
+   if(right.text.trim()&&right.confidence>left.confidence+5)angle=90;
+  }
+ }
+ const best=await attempt(angle);
+ detected.set(n,best.angle);
+ if(best.confidence<60)uncertain.add(n);
+ display(turnCanvas(thumbCanvas,best.angle),n,best.angle,best.cut*(angle%180?thumbCanvas.height/raw.height:thumbCanvas.width/raw.width));
+ return best.text;
+}
 async function openFile(file){
- if(!file||busy||!discard())return;
+ if(!file||busy||loading||!discard())return;
  reset();lock(true);$('stop').hidden=$('bar').hidden=true;status('Abriendo documento…');
  try{
   if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){
@@ -142,15 +284,15 @@ async function recognize(canvas,n){
    }},errorHandler:()=>{}
   });
  }
- if(stopped)return '';
- return (await worker.recognize(canvas)).data.text.trim();
+ if(stopped)return {text:'',confidence:0};
+ return (await worker.recognize(canvas)).data;
 }
 $('stop').onclick=()=>{stopped=true;status('Deteniendo al terminar la página actual…')};
 $('start').onclick=async()=>{
  const a=pdf?+$('from').value:1,b=pdf?+$('to').value:1;
  if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||a>b||b>(pdf?.numPages||1))return status('Revisa el intervalo de páginas.');
  if(!discard())return;
- restart();stopped=false;out.value='';lock(true);$('bar').value=0;total=b-a+1;
+ uncertain.clear();detected.clear();restart();stopped=false;out.value='';lock(true);$('bar').value=0;total=b-a+1;
  let empty=[],done=0,fixes=0;
  const rawPages=[];
  const words=await dictionary();
@@ -159,13 +301,18 @@ $('start').onclick=async()=>{
    progress=i-a;status('Leyendo página '+i+' de '+b+'…');
    const page=pdf?await pdf.getPage(i):null;
    let text='';
-   if(page&&$('mode').value==='auto'){
+   if(page&&$('mode').value==='auto'&&settings(i).turn==='auto'&&settings(i).layout==='auto'){
     const content=await page.getTextContent().catch(()=>({items:[]}));
     text=pdfText(content.items);
     if(!/[\p{L}\p{N}]/u.test(text))text='';
    }
    const canvas=await draw(page,i,!!text);
-   if(!text&&!stopped)text=await recognize(canvas,i);
+   if(text&&(angleFor(canvas,i)||seam(canvas,i))&&text.length<60){
+    canvas.width=1;
+    const full=await draw(page,i,false);
+    text=await readScan(full,i);full.width=1;
+   }else if(!text&&!stopped)text=await readScan(canvas,i);
+   else if(text)display(thumbCanvas,i,0,0);
    canvas.width=1;page?.cleanup();
    if(!text)empty.push(i);
    else {
@@ -179,6 +326,7 @@ $('start').onclick=async()=>{
   status((stopped?'Lectura detenida. ':'Lectura terminada. ')+done+' de '+total+' pág.'+(empty.length?' Sin texto en '+empty.slice(0,10).join(', ')+(empty.length>10?'…':'')+'.':' Revisa el resultado antes de descargarlo.'));
  }catch(e){console.error(e);status('No se pudo completar la lectura. Se conservó el texto obtenido. Verifica tu conexión o prueba con menos páginas.')}
  finally{
+  if(uncertain.size)status('Lectura poco fiable en pág. '+[...uncertain].slice(0,10).join(', ')+'. Comprueba el giro y usa el PDF original o una foto más nítida. '+$('status').textContent);
   worker?.terminate();worker=null;lock(false);
   const raw=rawPages.join('\n\n');
   if(raw!==out.value){
