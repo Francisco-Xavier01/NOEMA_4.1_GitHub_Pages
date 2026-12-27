@@ -5,6 +5,7 @@ let pdf,photo,worker,source='',busy=false,stopped=false,progress=0,total=1;
 function status(s){$('status').textContent=s}
 function count(){
  const n=out.value.match(/\S+/g)?.length||0;
+ $('join').disabled=$('view').disabled=!n||busy;
  $('words').textContent=n+(n===1?' palabra':' palabras');
  for(const b of $('downloads').children)b.disabled=!n||busy;
  $('note').textContent='Descarga tus cambios antes de cerrar la página.';
@@ -17,6 +18,7 @@ function lock(on){
  count();
 }
 function reset(){
+ restart();
  pdf?.destroy();photo?.close();pdf=photo=null;source='';
  $('from').value=1;$('file').value='';$('filename').textContent='o arrastra aquí un PDF, JPG, PNG o WebP';
  $('sheet').hidden=$('range').hidden=true;
@@ -84,7 +86,7 @@ $('start').onclick=async()=>{
  const a=pdf?+$('from').value:1,b=pdf?+$('to').value:1;
  if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||a>b||b>(pdf?.numPages||1))return status('Revisa el intervalo de páginas.');
  if(!discard())return;
- stopped=false;out.value='';lock(true);$('bar').value=0;total=b-a+1;
+ restart();stopped=false;out.value='';lock(true);$('bar').value=0;total=b-a+1;
  let empty=[],done=0;
  try{
   for(let i=a;i<=b&&!stopped;i++){
@@ -107,9 +109,82 @@ $('start').onclick=async()=>{
  }catch(e){console.error(e);status('No se pudo completar la lectura. Se conservó el texto obtenido. Verifica tu conexión o prueba con menos páginas.')}
  finally{worker?.terminate();worker=null;lock(false)}
 };
+const faces={
+ 'Georgia':'Georgia, serif','Times New Roman':'"Times New Roman", Times, serif',
+ 'Garamond':'Garamond, "EB Garamond", serif','Arial':'Arial, Helvetica, sans-serif',
+ 'Verdana':'Verdana, Geneva, sans-serif','Sistema':'system-ui, sans-serif'
+};
+const controls=['face','size','leading','align'], pref='noema.ocr.format.v1';
+let previous=null;
+function typography(){
+ return 'font-family:'+faces[$('face').value]+';font-size:'+$('size').value+'pt;line-height:'+$('leading').value+';text-align:'+$('align').value+';overflow-wrap:anywhere;';
+}
+function apply(){
+ for(const node of [out,$('reader'),$('printed')]){
+  const height=node.style.height;
+  node.style.cssText=typography();
+  if(height)node.style.height=height;
+ }
+ try{localStorage.setItem(pref,JSON.stringify(controls.map(id=>$(id).value)))}catch{}
+}
+let saved=[];
+try{saved=JSON.parse(localStorage.getItem(pref))||[]}catch{}
+controls.forEach((id,i)=>{
+ const field=$(id);
+ if([...field.options].some(o=>o.value===saved[i]))field.value=saved[i];
+ field.onchange=apply;
+});
+apply();
+function reading(on){
+ $('reader').hidden=!on;out.hidden=on;
+ $('reader').textContent=on?out.value:'';
+ $('view').textContent=on?'Editar texto':'Vista de lectura';
+ $('view').setAttribute('aria-pressed',String(on));
+}
+$('view').onclick=()=>reading($('reader').hidden);
+function forget(){
+ previous=null;$('undo').hidden=true;
+}
+function restart(){
+ forget();reading(false);
+ $('hint').textContent='Une los renglones cortados. Las líneas en blanco separan párrafos.';
+}
+out.addEventListener('input',forget);
+$('join').onclick=()=>{
+ const merged=out.value.replace(/[ \t]*\n[ \t]*/g,'\n').split(/\n{2,}/).map(block=>
+  block.replace(/\u00ad\n/g,'').replace(/-\n(?=\p{Ll})/gu,'-').replace(/\n(?![•▪–—]|\d+[.)] |[-*] )/g,' ')
+ ).join('\n\n');
+ if(merged===out.value){$('hint').textContent='No hay renglones para unir.';return}
+ previous=out.value;out.value=merged;$('undo').hidden=false;
+ $('hint').textContent='Revisa los párrafos y guiones. Puedes deshacer la unión antes de editar.';
+ reading(out.hidden);count();
+};
+$('undo').onclick=()=>{
+ if(previous===null)return;
+ out.value=previous;forget();reading(out.hidden);count();
+ $('hint').textContent='Se restauraron los saltos de línea.';
+};
+function rich(){
+ const box=document.createElement('div');
+ for(const part of out.value.split(/\n{2,}/)){
+  const p=document.createElement('p');
+  p.style.cssText=typography()+'margin:0 0 1em;';
+  part.split('\n').forEach((line,i)=>{if(i)p.append(document.createElement('br'));p.append(document.createTextNode(line))});
+  box.append(p);
+ }
+ return box.innerHTML;
+}
 $('copy').onclick=async()=>{
- try{await navigator.clipboard.writeText(out.value);$('note').textContent='Texto copiado.'}
- catch{out.select();$('note').textContent='Texto seleccionado. Usa la opción Copiar de tu dispositivo.'}
+ try{
+  await navigator.clipboard.write([new ClipboardItem({
+   'text/html':new Blob([rich()],{type:'text/html'}),
+   'text/plain':new Blob([out.value],{type:'text/plain'})
+  })]);
+  $('note').textContent='Copiado con formato para aplicaciones compatibles.';
+ }catch{
+  try{await navigator.clipboard.writeText(out.value);$('note').textContent='Texto copiado sin formato.'}
+  catch{reading(false);out.select();$('note').textContent='Texto seleccionado. Usa la opción Copiar de tu dispositivo.'}
+ }
 };
 const title=()=>source.replace(/\.[^.]+$/,'')||'Texto de NOEMA';
 function save(data,ext,mime){
@@ -118,11 +193,12 @@ function save(data,ext,mime){
 }
 $('txt').onclick=()=>save(out.value,'txt','text/plain;charset=utf-8');
 $('print').onclick=()=>{$('printed').textContent=out.value;window.print()};
+window.addEventListener('beforeprint',()=>$('printed').textContent=out.value);
 window.addEventListener('afterprint',()=>$('printed').textContent='');
 $('epub').onclick=()=>{
  const esc=s=>s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
  const t=esc(title()),lang=$('lang').value==='eng'?'en':'es',bin=fflate.strToU8;
- const body=out.value.split(/\n{2,}/).map(p=>'<p>'+esc(p).replaceAll('\n','<br/>')+'</p>').join('');
+ const body=out.value.split(/\n{2,}/).map(p=>'<p style="'+esc(typography()).replaceAll('"','&quot;')+'">'+esc(p).replaceAll('\n','<br/>')+'</p>').join('');
  const doc=(s,extra='')=>bin('<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="'+lang+'" '+extra+'><head><title>'+t+'</title></head><body>'+s+'</body></html>');
  const files={
  'mimetype':[bin('application/epub+zip'),{level:0}],
