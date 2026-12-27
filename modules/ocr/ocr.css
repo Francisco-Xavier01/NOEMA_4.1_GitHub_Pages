@@ -1,0 +1,34 @@
+.lab{width:min(1150px,92%);margin:clamp(28px,5vw,64px) auto}
+.lab h1,.lab h2,.lab strong{font:clamp(37px,5vw,58px)/1.1 var(--serif);letter-spacing:-.03em;margin:0}
+.lab h2{font-size:29px}
+.lab p,.lab small,.lab details,.lab figcaption{color:var(--muted)}
+.lab>p{margin:12px 0 28px}
+.bench,.options{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:22px}
+.lab section{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:clamp(17px,2.4vw,30px);min-width:0}
+.lab button,.lab select,.lab input,.lab textarea{border:1px solid var(--line);color:var(--ink);background:var(--surface);border-radius:12px;padding:11px;font:inherit;max-width:100%}
+.lab button{font:600 14px system-ui;color:var(--accent);cursor:pointer;padding:12px 16px}
+.lab button:hover{background:var(--hover)}
+.lab button.primary{background:var(--accent);color:var(--surface)}
+.lab button:disabled{opacity:.5;cursor:default}
+#pick{width:100%;background:linear-gradient(135deg,var(--hero),var(--surface));border:1px dashed var(--accent);padding:31px 12px;overflow-wrap:anywhere;border-radius:18px}
+#pick.over{background:var(--hover);outline:2px solid var(--accent)}
+.lab strong{font-size:27px;display:block;margin-bottom:8px}
+#filename{color:var(--muted);font:14px system-ui}
+.options{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.lab label{font-size:14px;font-weight:600}
+.lab select,.lab input{width:100%;margin-top:6px;font:16px system-ui}
+.lab .buttons,.lab .heading{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.lab .heading{justify-content:space-between}
+.lab .result{display:flex;flex-direction:column}
+.lab textarea{width:100%;resize:vertical;min-height:320px;flex:1;margin:18px 0;font:18px/1.6 var(--serif);padding:16px}
+.lab progress{width:100%;accent-color:var(--accent);margin-top:18px}
+.lab figure{margin:0;text-align:center;background:var(--sidebar);padding:12px;border-radius:13px}
+.lab canvas{max-width:100%;max-height:340px}
+.lab details{margin-top:22px}
+.lab summary{cursor:pointer}
+#status,#note,.lab figcaption{font-size:14px;display:block;margin:12px 0 0}
+#sheet{margin-top:14px}
+.lab [hidden],#printed{display:none}
+@media(max-width:800px){.bench{grid-template-columns:100%}.lab canvas{max-height:200px}}
+@media(max-width:430px){.options{grid-template-columns:100%}}
+@media print{body.noema-ocr>*{display:none!important}body.noema-ocr #printed{display:block!important;white-space:pre-wrap;overflow-wrap:anywhere;font:12pt/1.55 Georgia,serif;color:black}body.noema-ocr{background:white}}
