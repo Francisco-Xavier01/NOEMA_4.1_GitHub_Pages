@@ -1,0 +1,140 @@
+/* NOEMA 5.5 · Editorial, con el lenguaje visual de la portada */
+:root{--card-radius:24px;--card-pad:clamp(18px,2.5vw,32px)}
+.noema-header,.noema-nav{border-bottom:0}
+.noema-nav{border:1px solid var(--glass-line)}
+.noema-aux .aux-card,.library-book,.noema-filter,.noema-bio .person,.noema-history .axis,.noema-bio .editorial-profile{background:var(--surface);border:1px solid var(--line);border-radius:var(--card-radius);box-shadow:var(--shadow)}
+.noema-aux .hero p,.noema-history .hero p,.noema-bio .hero p{color:var(--muted);font-size:15px}
+.noema-aux .library-grid{gap:16px}
+.noema-aux .library-book{padding:var(--card-pad)}
+.noema-aux .library-book h2{font:25px/1.2 var(--serif);margin:4px 0 10px}
+.noema-aux .library-book button{border-radius:12px;border:1px solid var(--line);background:var(--hover);color:var(--accent);padding:10px 15px}
+.noema-aux .aux-card a{display:inline-block;margin-top:16px;color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent)}
+/* Atlas compacto: las imágenes originales se conservan y los bloques quedan visibles. */
+.noema-history .period-atlas,.noema-bio .period-atlas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:12px 0 18px}
+.period-card{display:flex;flex-direction:row;align-items:center;gap:10px;padding:9px;min-height:100px;border-radius:18px}
+.period-card .epoch-art{flex:0 0 76px;width:76px;height:76px;aspect-ratio:1;border-radius:12px}
+.period-card .period-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;gap:5px}
+.period-card b{font:19px/1.14 var(--serif);letter-spacing:-.025em;overflow-wrap:anywhere}
+.period-card small{font-size:11px;line-height:1.3;color:var(--muted)}
+.period-card[aria-pressed=true]{border-color:var(--accent);background:var(--hover);box-shadow:inset 0 0 0 1px var(--accent)}
+.noema-filter{display:grid;grid-template-columns:minmax(175px,1.05fr) minmax(310px,2fr);align-items:end;gap:14px;padding:14px 18px;margin:0 0 20px}
+.noema-filter .blocknav{display:block;margin:0}
+.noema-filter .controls{display:flex;align-items:center;gap:8px;margin:0;min-width:0}
+.noema-filter #search{width:auto;min-width:120px}
+.noema-filter #school{max-width:35%;min-width:85px}
+.noema-filter #count{flex:0 0 auto;white-space:nowrap;min-width:0}
+.timeline-switch{border-radius:15px;gap:4px;padding:4px}
+.timeline-switch button{border-radius:11px;line-height:1.3;font-size:14px;min-height:40px}
+.noema-history .chrono-tools{margin:18px 0 8px}
+.timeline-intro{margin:8px 0;color:var(--muted)}
+.timeline-legend{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 10px;color:var(--muted);font-size:12px}
+.timeline-legend span{display:flex;align-items:center;gap:6px}
+.timeline-legend i{width:17px;height:7px;border-radius:6px;display:inline-block;background:var(--accent)}
+.timeline-legend i.activity-key{background:var(--gold)}
+.noema-history .canvasrow{height:52px;border:1px solid transparent}
+.noema-history .canvasrow[aria-pressed=true]{border-color:var(--line);background:var(--hover)}
+.noema-history .canvas-name b{font:17px/1.2 var(--serif);font-weight:normal}
+.noema-history .canvas-name small{font-size:11px}
+.noema-history .chronocanvas{min-width:735px}
+.noema-history .axis{padding:16px 12px;max-width:100%}
+.noema-history .axis.event-axis{border:0;background:transparent;box-shadow:none;padding:8px 0}
+.event-year-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}
+.event-card{height:100%;border-radius:20px;padding:18px 20px}
+.event-card h3{font:23px/1.24 var(--serif)}
+.event-card p{line-height:1.65}
+.event-card footer{padding:0;margin-top:12px;border-top:0;display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between;text-align:left}
+.event-card .btn{border-radius:9px}
+.undated-fold{padding:17px 20px;background:var(--surface);border-radius:20px;border:1px solid var(--line);margin-top:20px;box-shadow:var(--shadow)}
+.undated-fold summary{font-weight:600;cursor:pointer;color:var(--accent)}
+.undated-fold .event-undated{margin-top:18px}
+.undated-fold .event-undated>h3{margin:20px 0 4px;font:23px var(--serif)}
+/* Catalogue: one hierarchy, one portrait, without extra symbols or duplicate badges. */
+.noema-bio .bioGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.noema-bio .person{display:flex;align-items:stretch;justify-content:flex-start;gap:12px;padding:12px;min-width:0;text-align:left;overflow:hidden;min-height:0}
+.noema-bio .person:hover{transform:translateY(-2px);box-shadow:var(--floatshadow);border-color:var(--accent)}
+.noema-bio .person .portrait{height:160px;border-radius:15px}
+.noema-bio .person-copy{display:flex;flex-direction:column;gap:5px;padding:3px 5px 10px}
+.noema-bio .person strong{font:23px/1.12 var(--serif);font-weight:400}
+.person-dates,.person-copy small{font-size:12px;color:var(--muted);line-height:1.35}
+.person-copy .context-caption{font-size:11px}
+.portrait{background:linear-gradient(135deg,var(--hover),var(--sidebar));position:relative;color:var(--muted)}
+.portrait-placeholder{font:12px/1.4 system-ui,sans-serif;text-align:center;max-width:140px;padding:12px;color:var(--muted)}
+.portrait:has(img) .portrait-placeholder{visibility:hidden}
+.portrait img{background:var(--sidebar)}
+/* Biografía editorial: la fuente de lectura es la primera acción. */
+.noema-bio .editorial-profile{width:min(100%,1020px);margin:4px auto 24px;padding:clamp(24px,4vw,46px);animation:none}
+.profile-breadcrumb{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 26px;font-size:13px}
+.profile-breadcrumb button,.profile-breadcrumb a,.text-source{background:none;border:0;color:var(--accent);padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.profile-identity{display:grid;grid-template-columns:140px minmax(0,1fr);align-items:start;gap:24px;margin:0 0 24px}
+.profile-identity .portrait{height:164px;width:100%;border-radius:17px}
+.profile-title h2{font:clamp(30px,4.1vw,46px)/1.06 var(--serif);letter-spacing:-.035em;margin:3px 0 9px;overflow-wrap:anywhere}
+.profile-school{font-size:13px;color:var(--accent);font-weight:600;margin:0}
+.profile-idea{font-size:18px;color:var(--ink);margin:8px 0;line-height:1.55}
+.profile-dates{font-size:13px;color:var(--muted);margin:0 0 7px}
+.date-note{font-size:12px;margin:12px 0 0;color:var(--muted)}
+.date-note summary{cursor:pointer;color:var(--accent)}
+.date-note p{margin:7px 0}
+.opening-reading{margin:20px 0 25px}
+.opening-reading h3,.editorial-profile .opening-reading h3{font:25px/1.2 var(--serif);margin:0 0 13px}
+.opening-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.book-entry{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:18px 20px;border:1px solid var(--line);background:var(--surface);border-radius:18px;text-align:left;transition:background .2s,border-color .2s;color:var(--ink)}
+.book-entry:hover{background:var(--hover);border-color:var(--accent)}
+.book-entry.book-primary{background:var(--hover);border-color:var(--line)}
+.book-entry .book-name{font:21px/1.15 var(--serif)}
+.book-edition{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.book-page{font-size:12px;color:var(--muted);margin-top:5px}
+.book-action{display:inline-block;color:var(--accent);font-size:13px;font-weight:650;margin-top:6px}
+.opening-note{font-size:12px;color:var(--muted);margin:9px 0 0}
+.noema-bio .editorial-profile .profile-tabs{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;display:flex;gap:14px;overflow-x:auto}
+.noema-bio .editorial-profile .profile-tabs button{padding:10px 5px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;box-shadow:none;white-space:nowrap;flex:0 0 auto}
+.noema-bio .editorial-profile .profile-tabs button[aria-selected=true]{background:none;box-shadow:none;border-bottom-color:var(--accent);font-weight:650}
+#profileContent{max-width:800px;margin:0 auto;padding-top:13px}
+.editorial-profile .essay-section{padding:3px 0 14px;margin:0}
+.editorial-profile .essay-section h3,.editorial-profile .profile-extra h3{font:26px/1.3 var(--serif);margin:22px 0 8px}
+.editorial-profile .essay-section h4{font:20px/1.3 var(--serif);margin:16px 0 7px}
+.editorial-profile .essay-section p,.editorial-profile .profile-extra p{font-size:16px;line-height:1.85;margin:0 0 12px}
+.editorial-profile .reference-note,.reference-note,.text-source{font-size:12px!important;color:var(--muted);line-height:1.5!important}
+.editorial-profile .profile-extra{border-top:1px solid var(--line);margin:16px 0 0;padding:6px 0 16px}
+.related-links{display:flex;flex-wrap:wrap;gap:7px 20px}
+.related-links a{text-decoration:underline;text-underline-offset:3px;font-size:14px;color:var(--accent)}
+.noema-bio .quote-panel{border:0;background:var(--hover);border-radius:18px;padding:20px}
+.noema-bio .quote-panel blockquote{font:21px/1.55 var(--serif)}
+/* La mini ficha es un diálogo nativo; no modifica el scroll del documento. */
+.philosopher-sheet{width:min(650px,96vw);max-width:none;height:auto;max-height:88dvh;padding:0;border:1px solid var(--line);background:var(--surface);border-radius:26px;box-shadow:0 20px 75px #152a2840;overflow:hidden;inset:0;margin:auto}
+.philosopher-sheet[open]{display:flex;flex-direction:column}
+.philosopher-sheet::backdrop{background:#192e3245;backdrop-filter:blur(3px)}
+.sheet-bar{display:flex;justify-content:space-between;align-items:center;padding:17px 24px;border-bottom:1px solid var(--line);background:var(--glass);color:var(--muted);font-size:13px;flex:0 0 auto}
+.sheet-bar .btn{background:var(--surface);font-size:13px;padding:7px 13px}
+.sheet-body{padding:24px;overflow:auto;overscroll-behavior:contain;min-height:0}
+.sheet-body .profile-identity{grid-template-columns:100px minmax(0,1fr);gap:17px;margin-bottom:20px}
+.sheet-body .profile-identity .portrait{height:126px}
+.sheet-body .profile-title h2{font-size:34px}
+.sheet-body .profile-idea{font-size:15px}
+.sheet-body .peek-summary h3{font:23px var(--serif);margin:18px 0 8px}
+.sheet-body .peek-summary p{font-size:14px;line-height:1.7;margin:8px 0}
+.sheet-body .opening-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.sheet-body .book-entry{padding:13px}
+.sheet-body .book-name{font-size:19px}
+.sheet-body .full-biography{width:100%;justify-content:center;border-radius:15px;min-height:44px;text-align:center}
+html:has(dialog[open]){overscroll-behavior:none}
+body:has(.philosopher-sheet[open]){overflow:hidden;scrollbar-gutter:stable}
+/* Dictionary: same masthead, search bar and rounded reading surfaces. */
+.noema-dict{--dict-top:155px;--dict-bottom:46px}
+.noema-dict .app{display:grid;grid-template-rows:auto 1fr}
+.noema-dict .dict-header{padding-bottom:5px;position:sticky;top:0;z-index:35}
+.noema-dict .dict-command{max-width:1320px;margin:12px auto 0;display:flex;align-items:center;gap:18px;padding:0 8px}
+.noema-dict .dict-command h1{font:31px/1.1 var(--serif);letter-spacing:-.03em;margin:0;flex:0 0 auto}
+.noema-dict .dict-command .searchwrap{max-width:none;min-width:0;flex:1}
+.noema-dict .dict-command #search{height:43px;border-radius:14px;padding-right:12px;background:var(--surface)}
+.noema-dict .dict-command .btn{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--accent);padding:9px 11px;white-space:nowrap}
+.noema-dict .workspace{max-width:1420px;width:100%;margin:0 auto;grid-template-columns:minmax(190px,220px) minmax(235px,300px) minmax(0,1fr);gap:14px;padding:8px clamp(12px,3vw,40px) 10px;min-height:calc(100dvh - var(--dict-top))}
+.noema-dict aside,.noema-dict .results,.noema-dict .reader{top:var(--dict-top);height:calc(100dvh - var(--dict-top) - var(--dict-bottom) - 7px);border-radius:var(--card-radius);background:var(--surface);box-shadow:var(--shadow)}
+.noema-dict .readerEmpty .symbol{display:none}
+.noema-dict .metadata{gap:4px;margin-bottom:15px}
+.noema-dict .medal{border:0;padding:2px 8px 2px 0}
+.noema-dict .bar{height:1px;background:var(--line);width:100%;margin:0 0 16px}
+.noema-dict .reading h1{font:clamp(30px,3.3vw,45px)/1.12 var(--serif)}
+.noema-dict .noemaLegal{z-index:30}
+@media(max-width:1100px){.period-card .epoch-art{flex-basis:61px;width:61px;height:61px}.period-card b{font-size:17px}.noema-dict .workspace{grid-template-columns:180px 235px minmax(0,1fr)}}
+@media(max-width:850px){.noema-history .period-atlas,.noema-bio .period-atlas{grid-template-columns:repeat(5,minmax(145px,1fr));overflow:auto;padding:2px 1px 6px;scroll-snap-type:x proximity}.period-card{flex-direction:column;align-items:flex-start;gap:8px;scroll-snap-align:start;min-height:0}.period-card .epoch-art{width:100%;height:auto;flex:0 0 auto;aspect-ratio:1;max-height:120px;max-width:120px}.period-card .period-copy{padding:2px 3px}.noema-filter{grid-template-columns:1fr;gap:10px}.noema-bio .bioGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.noema-dict .workspace{grid-template-columns:minmax(210px,260px) minmax(0,1fr)}.noema-dict aside{display:none}.noema-dict .dict-command h1{font-size:23px}.noema-dict .dict-command{gap:12px}.noema-dict{--dict-top:140px}}
+@media(max-width:620px){.noema-history .period-atlas,.noema-bio .period-atlas{grid-template-columns:repeat(5,minmax(125px,1fr));gap:8px;margin:7px 0 12px}.period-card{padding:7px;border-radius:15px;min-height:0}.period-card .epoch-art{width:100%;height:auto;max-width:none;max-height:none;aspect-ratio:1}.period-card b{font-size:16px}.period-card small{font-size:10px}.noema-filter{padding:12px}.noema-filter .controls{display:grid;grid-template-columns:1fr 1fr;gap:6px}.noema-filter #search{grid-column:1/-1;width:100%;min-width:0}.noema-filter #school{min-width:0;max-width:100%;width:100%}.noema-filter #count{white-space:normal;font-size:11px}.noema-history .chrono-tools{gap:6px}.noema-history #lifeControls{gap:6px}.noema-history #lifeControls .btn{font-size:11px;padding:6px 9px}.noema-history .canvas-name b{font-size:15px}.noema-bio .bioGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.noema-bio .person{padding:8px;border-radius:16px;gap:7px}.noema-bio .person .portrait{height:110px}.noema-bio .person strong{font-size:19px}.noema-bio .person-copy{padding:2px 3px 7px}.noema-bio .editorial-profile{padding:18px 15px;border-radius:18px}.profile-identity{grid-template-columns:84px minmax(0,1fr);gap:12px;margin-bottom:17px}.profile-identity .portrait{height:110px}.profile-title h2{font-size:30px}.profile-idea{font-size:15px}.profile-breadcrumb{margin-bottom:18px;font-size:12px}.profile-dates{font-size:12px}.book-entry{padding:14px}.book-name{font-size:20px}.opening-reading{margin:15px 0 20px}.noema-bio .editorial-profile .profile-tabs{gap:8px}.noema-bio .editorial-profile .profile-tabs button{font-size:13px}.philosopher-sheet{width:96vw;max-height:90dvh;border-radius:20px}.sheet-bar{padding:12px 16px}.sheet-body{padding:17px}.sheet-body .profile-identity{grid-template-columns:76px minmax(0,1fr);gap:12px}.sheet-body .profile-identity .portrait{height:96px}.sheet-body .profile-title h2{font-size:29px}.noema-dict{--dict-top:157px;--dict-bottom:55px}.noema-dict .dict-command{flex-wrap:wrap;gap:6px;margin:8px auto 0;padding:0 3px}.noema-dict .dict-command h1{font:24px var(--serif);flex-basis:100%}.noema-dict .dict-command .searchwrap{flex:1}.noema-dict .dict-command #search{height:39px}.noema-dict .workspace{display:block;padding:7px 10px}.noema-dict .reader{position:static;height:auto;min-height:50vh}.noema-dict .results{height:calc(100dvh - var(--dict-top) - var(--dict-bottom));top:var(--dict-top)}}
