@@ -1,0 +1,41 @@
+.noema-home {
+  --pane:linear-gradient(124deg,#ffffffc9,#ffffff4d 58%,#f9fffd82);
+  --rim:#ffffffdb;
+  --glint:#ffffffe6;
+  background:radial-gradient(ellipse 42% 68% at 80% 21%,#7daf9f88,transparent),radial-gradient(ellipse 38% 60% at 6% 32%,#b5d9d4a6,transparent),radial-gradient(ellipse 55% 45% at 60% 90%,#decfb580,transparent),var(--bg);
+  background-attachment:fixed;
+}
+[data-theme=dark] .noema-home {
+  --pane:linear-gradient(124deg,#345054be,#112128af 62%,#1d3536ad);
+  --rim:#d7fffa47;
+  --glint:#e8fffe47;
+}
+.noema-home :is(.noema-nav,.home-hero,.home-tile) {
+  background:var(--pane);
+  border:1px solid var(--rim);
+  box-shadow:inset 1px 1px 1px var(--glint),inset -1px -2px 3px #47766921,0 12px 32px #173c3d12;
+  -webkit-backdrop-filter:blur(22px) saturate(145%);
+  backdrop-filter:blur(22px) saturate(145%);
+}
+.noema-home .noema-nav{background-color:color-mix(in srgb,var(--surface) 45%,transparent)}
+.noema-logo{gap:8px}
+.noema-logo img{width:35px;height:35px}
+.noema-home .abstract-art{height:auto;align-self:center;padding:clamp(16px,2vw,30px)}
+.abstract-art .epoch-cover{
+  position:relative;isolation:isolate;
+  width:min(100%,420px);
+  box-shadow:0 19px 34px -14px #193e3e55,0 0 0 5px #ffffff47,0 0 0 6px var(--rim);
+}
+.epoch-cover::before,.epoch-cover::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.epoch-cover::before{background:inherit;transform:scale(1.14)}
+.playing .epoch-cover::before{animation:drift 12.8s ease-in-out infinite}
+@keyframes drift{
+  0%,100%{transform:scale(1.14) rotate(-5deg) translateX(-1%)}
+  50%{transform:scale(1.2) rotate(7deg) translateX(1%)}
+}
+.epoch-cover::after{box-shadow:inset 2px 2px 3px #fffe,inset -3px -3px 6px #fff9}
+.playing .epoch-cover::after{background:url(images/luz.gif) center/cover;mix-blend-mode:screen;opacity:.84}
+.motion{position:absolute;right:11%;bottom:12%;border:1px solid #fffd;border-radius:50%;width:34px;height:34px;background:#ffffffaa;color:#193b36;backdrop-filter:blur(10px);font:600 13px system-ui;box-shadow:0 4px 12px #15373624}
+@media(max-width:620px){.abstract-art .epoch-cover{width:min(85%,270px)}.motion{right:calc(50% - min(34%,118px))}}
+@media(prefers-reduced-transparency:reduce){.noema-home :is(.noema-nav,.home-hero,.home-tile){background:var(--surface)}}
+[data-theme=dark] .noema-logo img{filter:brightness(1.55)}.motion{right:max(12%,calc(50% - 192px))}

@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="#204d40"/><g fill="none" stroke="#e8d9b6" stroke-width="2.5"><circle cx="40" cy="40" r="26"/><ellipse cx="40" cy="40" rx="12" ry="26" transform="rotate(45 40 40)"/><ellipse cx="40" cy="40" rx="12" ry="26" transform="rotate(-45 40 40)"/></g><circle cx="40" cy="40" r="4" fill="#e8d9b6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="jade" x2=".8" y2="1"><stop stop-color="#163f40"/><stop offset=".36" stop-color="#64968b"/><stop offset=".55" stop-color="#d5eae1"/><stop offset=".78" stop-color="#487a70"/><stop offset="1" stop-color="#194846"/></linearGradient>
+<linearGradient id="mist" x2=".9" y2=".8"><stop stop-color="#bedad2"/><stop offset=".47" stop-color="#31655f"/><stop offset=".78" stop-color="#9bc1b4"/><stop offset="1" stop-color="#285752"/></linearGradient>
+<path id="ring" fill-rule="evenodd" d="M32 1a16 31 0 1 1 0 62 16 31 0 1 1 0-62 M32 5a10 27 0 1 0 0 54 10 27 0 1 0 0-54"/>
+<clipPath id="front"><path d="M0 0h32v64H0z"/></clipPath>
+</defs>
+<use href="#ring" transform="rotate(42 32 32)" fill="url(#jade)"/>
+<use href="#ring" transform="rotate(-42 32 32)" fill="url(#mist)"/>
+<g clip-path="url(#front)"><use href="#ring" transform="rotate(42 32 32)" fill="url(#jade)"/></g>
+</svg>
