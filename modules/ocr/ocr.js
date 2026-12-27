@@ -67,6 +67,70 @@ async function openFile(file){
   reset();status(e.name==='PasswordException'?'Usa una copia del PDF sin contraseña.':'No se pudo abrir el archivo. Prueba con un PDF, JPG, PNG o WebP válido.');
  }finally{lock(false)}
 }
+// PDF.js can emit several text runs for one word, including a run for each font.
+function pdfText(items){
+ let result='',last=null;
+ for(const item of items){
+  const s=item.str||'';
+  if(last&&s&&!/\s$/.test(result)&&!/^\s/.test(s)){
+   const [a,b,,,x,y]=last.transform,dx=item.transform[4]-x,dy=item.transform[5]-y;
+   const norm=Math.hypot(a,b)||1,em=Math.max(1,Math.min(item.height,last.height)||norm);
+   const gap=(dx*a+dy*b)/norm-last.width;
+   const rise=Math.abs(dy*a-dx*b)/norm;
+   if(rise>em*.8)result+='\n';
+   else if(last.dir!=='ltr'||gap>em*.14||gap< -em*.15)result+=' ';
+  }
+  result+=s;
+  if(s)last=item;
+  if(item.hasEOL){result+='\n';last=null}
+ }
+ return result.trim();
+}
+let wordList,original=null,corrected=null;
+async function dictionary(){
+ if($('lang').value==='eng')return null;
+ if(!wordList)wordList=fetch('es/index.dic').then(async response=>{
+  if(!response.ok)throw Error('dictionary');
+  const words=new Set();
+  for(const entry of (await response.text()).split(/\r?\n/)){
+   const word=entry.split('/')[0];
+   if(word)words.add(word.toLowerCase());
+  }
+  if(!words.has('filosofía'))throw Error('dictionary');
+  return words;
+ }).catch(()=>{wordList=null;return null});
+ return wordList;
+}
+function cleanSpaces(raw,words){
+ let fixes=0;
+ const text=raw.normalize('NFC').replace(/[\u200b\ufeff]/g,'')
+  .replace(/[ \t\u00a0]+/g,' ').replace(/^ +| +$/gm,'')
+  .replace(/ +([,.;:!?…%)\]»])/g,'$1').replace(/([¿¡(\[«]) +/g,'$1');
+ if(!words)return {text,fixes};
+ const known=w=>words.has(w)||w.length>4&&w.endsWith('s')&&words.has(w.slice(0,-1));
+ // Keep valid pairs (e.g. "por que", "de más") and preserve line breaks.
+ const tokens=text.split(/(\p{L}+)/u);
+ for(let i=1;i+2<tokens.length;i+=2){
+  if(tokens[i+1]!==' '||!/^\p{Ll}+$/u.test(tokens[i+2]))continue;
+  const left=tokens[i].toLowerCase(),right=tokens[i+2],whole=left+right;
+  if(whole.length<5||!known(whole)||known(left)&&known(right))continue;
+  if(left.length===1&&known(right)||right.length===1&&known(left))continue;
+  if(/^[A-ZÁÉÍÓÚÑ]{2,}$/.test(tokens[i]))continue;
+  tokens[i]+=right;tokens[i+1]=tokens[i+2]='';i+=2;fixes++;
+ }
+ return {text:tokens.join(''),fixes};
+}
+function clearVersions(){
+ original=corrected=null;$('compare').hidden=true;
+}
+$('compare').onclick=()=>{
+ if(original===null)return;
+ const showOriginal=out.value===corrected;
+ out.value=showOriginal?original:corrected;
+ $('compare').textContent=showOriginal?'Ver corrección':'Ver sin corregir';
+ $('hint').textContent='Se exportará la versión visible. Al editarla se cierra la comparación.';
+ forget();reading(out.hidden);count();
+};
 async function recognize(canvas,n){
  if(!worker){
   status('Preparando el reconocimiento de texto…');
@@ -87,7 +151,9 @@ $('start').onclick=async()=>{
  if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||a>b||b>(pdf?.numPages||1))return status('Revisa el intervalo de páginas.');
  if(!discard())return;
  restart();stopped=false;out.value='';lock(true);$('bar').value=0;total=b-a+1;
- let empty=[],done=0;
+ let empty=[],done=0,fixes=0;
+ const rawPages=[];
+ const words=await dictionary();
  try{
   for(let i=a;i<=b&&!stopped;i++){
    progress=i-a;status('Leyendo página '+i+' de '+b+'…');
@@ -95,19 +161,33 @@ $('start').onclick=async()=>{
    let text='';
    if(page&&$('mode').value==='auto'){
     const content=await page.getTextContent().catch(()=>({items:[]}));
-    text=content.items.map(x=>(x.str||'')+(x.hasEOL?'\n':' ')).join('').replace(/ +\n/g,'\n').trim();
+    text=pdfText(content.items);
     if(!/[\p{L}\p{N}]/u.test(text))text='';
    }
    const canvas=await draw(page,i,!!text);
    if(!text&&!stopped)text=await recognize(canvas,i);
    canvas.width=1;page?.cleanup();
    if(!text)empty.push(i);
-   else out.value+=(out.value?'\n\n':'')+text;
+   else {
+    rawPages.push(text);
+    const cleaned=cleanSpaces(text,words);
+    fixes+=cleaned.fixes;
+    out.value+=(out.value?'\n\n':'')+cleaned.text;
+   }
    done++;$('bar').value=done/total;count();
   }
   status((stopped?'Lectura detenida. ':'Lectura terminada. ')+done+' de '+total+' pág.'+(empty.length?' Sin texto en '+empty.slice(0,10).join(', ')+(empty.length>10?'…':'')+'.':' Revisa el resultado antes de descargarlo.'));
  }catch(e){console.error(e);status('No se pudo completar la lectura. Se conservó el texto obtenido. Verifica tu conexión o prueba con menos páginas.')}
- finally{worker?.terminate();worker=null;lock(false)}
+ finally{
+  worker?.terminate();worker=null;lock(false);
+  const raw=rawPages.join('\n\n');
+  if(raw!==out.value){
+   original=raw;corrected=out.value;
+   $('compare').textContent='Ver sin corregir';$('compare').hidden=false;
+   $('hint').textContent=(fixes?'Uniones sugeridas por el diccionario: '+fixes+'. ':'Espaciado ajustado. ')+'Compara las versiones antes de editar.';
+  }
+  if(!words&&$('lang').value!=='eng')status($('status').textContent+' No se cargó el diccionario español.');
+ }
 };
 const faces={
  'Georgia':'Georgia, serif','Times New Roman':'"Times New Roman", Times, serif',
@@ -146,16 +226,16 @@ function forget(){
  previous=null;$('undo').hidden=true;
 }
 function restart(){
- forget();reading(false);
+ clearVersions();forget();reading(false);
  $('hint').textContent='Une los renglones cortados. Las líneas en blanco separan párrafos.';
 }
-out.addEventListener('input',forget);
+out.addEventListener('input',()=>{if(original!==null)$('hint').textContent='Editando la versión seleccionada.';clearVersions();forget()});
 $('join').onclick=()=>{
  const merged=out.value.replace(/[ \t]*\n[ \t]*/g,'\n').split(/\n{2,}/).map(block=>
   block.replace(/\u00ad\n/g,'').replace(/-\n(?=\p{Ll})/gu,'-').replace(/\n(?![•▪–—]|\d+[.)] |[-*] )/g,' ')
  ).join('\n\n');
  if(merged===out.value){$('hint').textContent='No hay renglones para unir.';return}
- previous=out.value;out.value=merged;$('undo').hidden=false;
+ clearVersions();previous=out.value;out.value=merged;$('undo').hidden=false;
  $('hint').textContent='Revisa los párrafos y guiones. Puedes deshacer la unión antes de editar.';
  reading(out.hidden);count();
 };
